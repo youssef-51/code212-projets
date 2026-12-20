@@ -1,1 +1,0 @@
-ALTER TABLE submissions ADD COLUMN reference INTEGER REFERENCES table_inexistante(id);
