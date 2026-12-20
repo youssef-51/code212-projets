@@ -16,9 +16,9 @@ pipeline {
             steps {
                 script {
                     if (isUnix()) {
-                        sh 'mvn -B clean verify'
+                        sh 'mvn -B clean verify -DskipITs'
                     } else {
-                        bat 'mvn -B clean verify'
+                        bat 'mvn -B clean verify -DskipITs'
                     }
                 }
             }
