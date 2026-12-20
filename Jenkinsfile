@@ -16,15 +16,14 @@ pipeline {
             steps {
                 script {
                     if (isUnix()) {
-                        sh 'mvn -B clean verify -DskipITs'
+                        sh 'mvn -B clean verify'
                     } else {
-                        bat 'mvn -B clean verify -DskipITs'
+                        bat 'mvn -B clean verify'
                     }
                 }
             }
             post {
                 always {
-                    // Chantier 01 : rapports unitaires (Surefire) et PostgreSQL (Failsafe)
                     junit testResults: 'target/surefire-reports/TEST-*.xml, target/failsafe-reports/TEST-*.xml',
                           allowEmptyResults: true
                 }
