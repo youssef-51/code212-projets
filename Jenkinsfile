@@ -8,7 +8,10 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                checkout scm
+                script {
+                    def vars = checkout scm
+                    env.GIT_COMMIT = vars.GIT_COMMIT
+                }
             }
         }
 
