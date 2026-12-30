@@ -35,6 +35,7 @@ public final class BuildResultProvider {
     /** Representation JSON du resultat. Retirer la ligne "commit" casse le contrat (demonstration du chantier 02). */
     static String enJson(BuildResult r) {
         return "{"
+                + "\"commit\":\"" + r.commit() + "\","
                 + "\"buildNumber\":" + r.buildNumber() + ","
                 + "\"passed\":" + r.passed()
                 + "}";
