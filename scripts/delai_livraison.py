@@ -3,6 +3,8 @@
 
 Usage : python scripts/delai_livraison.py data/evenements.csv [--debut DATE] [--fin DATE]
 
+- Une revision (SHA) n'est livree qu'une fois : la premiere recette compte, une reconstruction de la meme
+  revision n'est pas une nouvelle livraison.
 - Seules les versions READY entrent dans la mesure du delai : V1 (TO_FIX) et V3 (DEPLOY_FAILED)
   du CSV d'exemple n'y entrent pas.
 - Sans --debut / --fin, la periode va du premier commit a la derniere recette (au moins 1 jour).
@@ -29,12 +31,17 @@ def lire(chemin):
 def calculer(lignes, debut=None, fin=None):
     """Retourne les delais commit -> recette (minutes) des versions livrees et la periode retenue."""
     livrees = []
-    for l in lignes:
+    deja = set()
+    avec_recette = [l for l in lignes if l["ready_time"]]
+    for l in sorted(avec_recette, key=lambda x: temps(x["ready_time"])):
         if l["statut_final"] != "READY" or not l["ready_time"] or not l["commit_time"]:
             continue
         recette = temps(l["ready_time"])
+        if l["sha"] in deja:  # une revision n'est livree qu'une fois : une reconstruction ne compte pas
+            continue
         if debut is not None and not (debut <= recette < fin):
             continue
+        deja.add(l["sha"])
         minutes = (recette - temps(l["commit_time"])).total_seconds() / 60
         livrees.append((l["version"], minutes, recette))
     if debut is None and livrees:

@@ -26,6 +26,14 @@ class DelaiLivraison(unittest.TestCase):
         self.assertEqual(len(hors["livrees"]), 0)
 
 
+    def test_une_reconstruction_de_la_meme_revision_ne_compte_pas(self):
+        base = {"commit_time": "2026-12-30T20:00:00+01:00", "statut_final": "READY", "sha": "a" * 40}
+        lignes = [dict(base, version="B18", ready_time="2026-12-30T20:10:00+01:00"),
+                  dict(base, version="B19", ready_time="2026-12-30T20:20:00+01:00")]
+        r = delai_livraison.calculer(lignes)
+        self.assertEqual([(v, m) for v, m, _ in r["livrees"]], [("B18", 10.0)])
+
+
 class ComparaisonRuns(unittest.TestCase):
     def test_plages_qui_se_chevauchent_ne_concluent_pas(self):
         self.assertIn("aucune difference", comparer_runs.conclure([99, 101, 155], [90, 100, 140]))

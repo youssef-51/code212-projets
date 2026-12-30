@@ -10,7 +10,7 @@ Usage :
 
 Colonnes : version (B<numero de build>), sha, commit_time, build_number, build_time (demarrage du build),
 deploy_time (vide : pas de deploiement reel), ready_time (fin du build vert : promotion autorisee),
-statut_final (READY si le build est vert, ECHEC sinon), duree_pipeline_s, image_digest, groupe.
+statut_final (READY si le build est vert, ANNULE si interrompu, ECHEC sinon), duree_pipeline_s, image_digest, groupe.
 """
 import argparse
 import csv
@@ -74,7 +74,7 @@ def lignes(builds, depuis, avant, apres, registre, depot):
             "version": f"B{b['number']}", "sha": sha, "commit_time": date_du_commit(sha),
             "build_number": b["number"], "build_time": iso_local(b["timestamp"]), "deploy_time": "",
             "ready_time": iso_local(fin) if b["result"] == "SUCCESS" else "",
-            "statut_final": "READY" if b["result"] == "SUCCESS" else "ECHEC",
+            "statut_final": {"SUCCESS": "READY", "ABORTED": "ANNULE"}.get(b["result"], "ECHEC"),
             "duree_pipeline_s": round(b["duration"] / 1000), "image_digest": digest_registre(registre, depot, sha),
             "groupe": groupe})
     return sortie
