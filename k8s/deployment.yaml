@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: code212-projets
-          image: localhost:5000/code212-projets@sha256:1de74027332057511f35400d6f092420e4a1634cde025e91deacd6d541f061f5
+          image: localhost:5000/code212-projets@sha256:d39128dbb80baa92c60935488af290c2d6cd9fcecc09c3669620aa94caf2cb87
           ports:
             - containerPort: 8080
           readinessProbe:
