@@ -1,0 +1,34 @@
+# Recette : l'image est declaree par digest (jamais par tag). Ligne modifiee par CliGitOps apres verification.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: code212-projets
+  labels:
+    app: code212-projets
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: code212-projets
+  template:
+    metadata:
+      labels:
+        app: code212-projets
+    spec:
+      containers:
+        - name: code212-projets
+          image: localhost:5000/code212-projets@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10

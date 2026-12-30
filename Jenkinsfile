@@ -95,6 +95,18 @@ pipeline {
             }
         }
 
+        // Chantier 04 : la modification Git du manifeste n'est preparee qu'apres le controle de provenance.
+        // Elle n'est pas poussee par Jenkins : le patch est archive puis integre dans Git apres relecture.
+        stage('Modification GitOps (après vérification)') {
+            steps {
+                script {
+                    executer("${exeJava()} -cp target/classes ma.uca.code212.gitops.CliGitOps fixer k8s/deployment.yaml ${env.REGISTRE_DOCKER} provenance.json")
+                    executer('git diff -- k8s/deployment.yaml > gitops.patch')
+                    echo readFile('gitops.patch')
+                }
+            }
+        }
+
         stage('Promotion (démonstration)') {
             steps {
                 echo "Provenance confirmee : promotion autorisee pour le commit ${env.GIT_COMMIT}, image ${env.DIGEST_PUBLIE}"
@@ -104,7 +116,7 @@ pipeline {
 
     post {
         always {
-            archiveArtifacts artifacts: 'provenance.json, target/bom.json, target/pacts/*.json',
+            archiveArtifacts artifacts: 'provenance.json, target/bom.json, target/pacts/*.json, gitops.patch',
                              allowEmptyArchive: true, fingerprint: true
         }
     }

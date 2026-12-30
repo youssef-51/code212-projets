@@ -12,9 +12,11 @@ public final class Application {
 
     public static void main(String[] args) throws IOException {
         int port = args.length == 0 ? 8080 : Integer.parseInt(args[0]);
+        // 127.0.0.1 par defaut ; 0.0.0.0 dans le conteneur pour que /health soit joignable de l'exterieur.
+        String hote = args.length > 1 ? args[1] : "127.0.0.1";
         var soumissions = Demo.executer();
 
-        var serveur = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
+        var serveur = HttpServer.create(new InetSocketAddress(hote, port), 0);
         serveur.createContext("/health", exchange -> repondre(exchange, "/health", "ok\n"));
         serveur.createContext("/soumissions", exchange -> {
             var liste = soumissions.lister().stream()
@@ -23,7 +25,7 @@ public final class Application {
             repondre(exchange, "/soumissions", liste);
         });
         serveur.start();
-        System.out.println("Code 212 Projets : http://127.0.0.1:" + serveur.getAddress().getPort());
+        System.out.println("Code 212 Projets : http://" + hote + ":" + serveur.getAddress().getPort());
     }
 
     private static void repondre(HttpExchange exchange, String route, String contenu)

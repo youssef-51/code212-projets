@@ -9,12 +9,12 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Faux registre OCI local : repond a HEAD /v2/{depot}/manifests/{tag} comme le registre de TP. */
-final class RegistreFactice implements AutoCloseable {
+public final class RegistreFactice implements AutoCloseable {
     private final HttpServer serveur;
     private final Map<String, String> tags = new ConcurrentHashMap<>();
     volatile String dernierAccept;
 
-    RegistreFactice() throws IOException {
+    public RegistreFactice() throws IOException {
         serveur = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         serveur.createContext("/v2/", echange -> {
             String[] p = echange.getRequestURI().getPath().split("/");   // "", v2, depot, manifests, tag
@@ -32,9 +32,9 @@ final class RegistreFactice implements AutoCloseable {
         serveur.start();
     }
 
-    void publier(String depot, String tag, String digest) { tags.put(depot + ":" + tag, digest); }
+    public void publier(String depot, String tag, String digest) { tags.put(depot + ":" + tag, digest); }
 
-    String base() { return "http://127.0.0.1:" + serveur.getAddress().getPort(); }
+    public String base() { return "http://127.0.0.1:" + serveur.getAddress().getPort(); }
 
     @Override public void close() { serveur.stop(0); }
 }

@@ -1,0 +1,21 @@
+# Application Argo CD : non appliquee en mode sans cluster (voir README-chantier04.md).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: code212-projets
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/youssef-51/code212-projets.git
+    targetRevision: main
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: code212-recette
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
