@@ -12,6 +12,9 @@ pipeline {
         // Chantier 03 : 'true' remplace l'image du tag dans le registre apres la publication,
         // pour provoquer le refus du controle de provenance. Remettre 'false' ensuite.
         SIMULER_SUBSTITUTION = 'false'
+        // Chantier 06, amelioration du pipeline : limite la compilation JIT au niveau 1 dans la JVM de Maven
+        // (les JVM de test recoivent le meme reglage par -DargLine). Hypothese : moins de temps de demarrage.
+        MAVEN_OPTS = '-XX:TieredStopAtLevel=1'
     }
 
     stages {
@@ -28,7 +31,7 @@ pipeline {
         // Tests unitaires + contrat Pact + tests PostgreSQL ; le JAR et le SBOM sont produits en phase package.
         stage('Vérification Maven') {
             steps {
-                script { executer('mvn -B clean verify') }
+                script { executer('mvn -B -ntp -DargLine=-XX:TieredStopAtLevel=1 clean verify') }
             }
             post {
                 always {
