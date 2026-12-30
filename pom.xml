@@ -7,10 +7,10 @@
   <properties>
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <pact.version>4.6.14</pact.version>
     <junit.version>5.11.4</junit.version>
     <flyway.version>10.17.0</flyway.version>
-      <testcontainers.version>1.21.4</testcontainers.version>
+    <testcontainers.version>1.21.4</testcontainers.version>
+    <pact.version>4.6.14</pact.version>
   </properties>
   <dependencies>
     <dependency>
@@ -24,11 +24,9 @@
     <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-database-postgresql</artifactId><version>${flyway.version}</version></dependency>
     <dependency><groupId>org.testcontainers</groupId><artifactId>postgresql</artifactId><version>${testcontainers.version}</version><scope>test</scope></dependency>
     <dependency><groupId>org.testcontainers</groupId><artifactId>junit-jupiter</artifactId><version>${testcontainers.version}</version><scope>test</scope></dependency>
-      <!-- compile : utilise par BuildResultClient -->
-      <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId><version>2.17.2</version></dependency>
-      <!-- test : contrat cote consommateur et verification cote fournisseur -->
-      <dependency><groupId>au.com.dius.pact.consumer</groupId><artifactId>junit5</artifactId><version>${pact.version}</version><scope>test</scope></dependency>
-      <dependency><groupId>au.com.dius.pact.provider</groupId><artifactId>junit5</artifactId><version>${pact.version}</version><scope>test</scope></dependency>
+    <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId><version>2.17.2</version></dependency>
+    <dependency><groupId>au.com.dius.pact.consumer</groupId><artifactId>junit5</artifactId><version>${pact.version}</version><scope>test</scope></dependency>
+    <dependency><groupId>au.com.dius.pact.provider</groupId><artifactId>junit5</artifactId><version>${pact.version}</version><scope>test</scope></dependency>
   </dependencies>
   <build>
     <plugins>
@@ -56,6 +54,17 @@
         <configuration>
           <archive><manifest><mainClass>ma.uca.code212.Application</mainClass></manifest></archive>
         </configuration>
+      </plugin>
+      <!-- Chantier 03 : SBOM CycloneDX des dependances du JAR (hors test), target/bom.json -->
+      <plugin>
+        <groupId>org.cyclonedx</groupId>
+        <artifactId>cyclonedx-maven-plugin</artifactId>
+        <version>2.9.1</version>
+        <configuration>
+          <outputFormat>json</outputFormat>
+          <outputName>bom</outputName>
+        </configuration>
+        <executions><execution><phase>package</phase><goals><goal>makeBom</goal></goals></execution></executions>
       </plugin>
     </plugins>
   </build>
