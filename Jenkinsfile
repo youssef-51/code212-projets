@@ -12,6 +12,8 @@ pipeline {
             }
         }
 
+        // Tests unitaires + contrat Pact consommateur (Surefire), puis tests PostgreSQL et
+        // verification Pact cote fournisseur (Failsafe).
         stage('Vérification Maven') {
             steps {
                 script {
@@ -26,7 +28,15 @@ pipeline {
                 always {
                     junit testResults: 'target/surefire-reports/TEST-*.xml, target/failsafe-reports/TEST-*.xml',
                           allowEmptyResults: true
+                    archiveArtifacts artifacts: 'target/pacts/*.json', allowEmptyArchive: true
                 }
+            }
+        }
+
+        // N'est atteinte que si la verification Pact (et tous les tests) ont reussi.
+        stage('Promotion (démonstration)') {
+            steps {
+                echo "Contrat respecte : promotion autorisee pour le commit ${env.GIT_COMMIT}"
             }
         }
     }
