@@ -1,0 +1,11 @@
+Simulation de deploiement progressif (sans cluster : deux conteneurs locaux)
+Image  : localhost:5000/code212-projets@sha256:d39128dbb80baa92c60935488af290c2d6cd9fcecc09c3669620aa94caf2cb87
+Commit : 512c614ce1cd8a7188f28a3593f645b76d64e6bc
+Stable    : code212-stable (port 18081), aucun delai ajoute
+Candidate : code212-candidate (port 18082), delai ajoute 400 ms, 20 % du trafic
+Regle    : metrique p95 de latence de la candidate <= 150.0 ms, au moins 100 requetes, observation 20 s
+Mesures stable    : requetes=1184 erreurs=0 p50=5.0 ms p95=17.5 ms max=102.8 ms
+Mesures candidate : requetes=295 erreurs=0 p50=408.0 ms p95=422.3 ms max=499.2 ms
+DECISION : REJETE (p95 candidate 422.3 ms > seuil 150.0 ms)
+Candidate interrompue : conteneur code212-candidate supprime.
+Version stable accessible : GET /ping = 200
