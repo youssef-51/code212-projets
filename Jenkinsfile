@@ -11,7 +11,7 @@ pipeline {
         DEPOT           = 'code212-projets'
         // Chantier 03 : 'true' remplace l'image du tag dans le registre apres la publication,
         // pour provoquer le refus du controle de provenance. Remettre 'false' ensuite.
-        SIMULER_SUBSTITUTION = 'false'
+        SIMULER_SUBSTITUTION = 'true'
     }
 
     stages {
